@@ -58,7 +58,16 @@ void avx_xorshift128plus_init(uint64_t key1, uint64_t key2, avx_xorshift128plus_
 /*
 Return a 256-bit random "number"
 */
-__m256i avx_xorshift128plus( avx_xorshift128plus_key_t *key);
+inline __m256i avx_xorshift128plus(avx_xorshift128plus_key_t *key) {
+    const __m256i s0 = key->part2;
+    key->part1 = s0;
+    const __m256i s1 = _mm256_xor_si256(s0, _mm256_slli_epi64(s0, 23));
+    const __m256i s1_mix = _mm256_xor_si256(s1, _mm256_srli_epi64(s1, 18));
+    const __m256i s0_mix = _mm256_xor_si256(s0, _mm256_srli_epi64(s0, 5));
+    const __m256i next = _mm256_xor_si256(s1_mix, s0_mix);
+    key->part2 = next;
+    return _mm256_add_epi64(next, s0);
+}
 
 /**
 * equivalent to skipping 2^64 avx_xorshift128plus() calls
@@ -109,9 +118,18 @@ typedef struct avx512_xorshift128plus_key_s avx512_xorshift128plus_key_t;
 void avx512_xorshift128plus_init(uint64_t key1, uint64_t key2, avx512_xorshift128plus_key_t *key);
 
 /*
-Return a 256-bit random "number"
+Return a 512-bit random "number"
 */
-__m512i avx512_xorshift128plus( avx512_xorshift128plus_key_t *key);
+inline __m512i avx512_xorshift128plus(avx512_xorshift128plus_key_t *key) {
+    const __m512i s0 = key->part2;
+    key->part1 = s0;
+    const __m512i s1 = _mm512_xor_si512(s0, _mm512_slli_epi64(s0, 23));
+    const __m512i s0_mix = _mm512_xor_si512(s0, _mm512_srli_epi64(s0, 5));
+    const __m512i next = _mm512_ternarylogic_epi64(
+            s1, _mm512_srli_epi64(s1, 18), s0_mix, 0x96);
+    key->part2 = next;
+    return _mm512_add_epi64(next, s0);
+}
 
 #endif
 #endif

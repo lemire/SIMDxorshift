@@ -44,18 +44,9 @@ void avx_xorshift128plus_init(uint64_t key1, uint64_t key2,
 }
 
 /*
- Return a 256-bit random "number"
+ Return a 256-bit random "number" (external definition for C99 inline)
  */
-__m256i avx_xorshift128plus(avx_xorshift128plus_key_t *key) {
-	__m256i s1 = key->part1;
-	const __m256i s0 = key->part2;
-	key->part1 = key->part2;
-	s1 = _mm256_xor_si256(key->part2, _mm256_slli_epi64(key->part2, 23));
-	key->part2 = _mm256_xor_si256(
-			_mm256_xor_si256(_mm256_xor_si256(s1, s0),
-					_mm256_srli_epi64(s1, 18)), _mm256_srli_epi64(s0, 5));
-	return _mm256_add_epi64(key->part2, s0);
-}
+extern inline __m256i avx_xorshift128plus(avx_xorshift128plus_key_t *key);
 
 #if defined(__AVX512F__) 
 
@@ -81,18 +72,9 @@ void avx512_xorshift128plus_init(uint64_t key1, uint64_t key2,
 	key->part2 = _mm512_loadu_si512((const __m512i *) S1);
 }
 /*
- Return a 512-bit random "number"
+ Return a 512-bit random "number" (external definition for C99 inline)
  */
-__m512i avx512_xorshift128plus(avx512_xorshift128plus_key_t *key) {
-	__m512i s1 = key->part1;
-	const __m512i s0 = key->part2;
-	key->part1 = key->part2;
-	s1 = _mm512_xor_si512(key->part2, _mm512_slli_epi64(key->part2, 23));
-	key->part2 = _mm512_xor_si512(
-			_mm512_xor_si512(_mm512_xor_si512(s1, s0),
-					_mm512_srli_epi64(s1, 18)), _mm512_srli_epi64(s0, 5));
-	return _mm512_add_epi64(key->part2, s0);
-}
+extern inline __m512i avx512_xorshift128plus(avx512_xorshift128plus_key_t *key);
 
 #endif
 
